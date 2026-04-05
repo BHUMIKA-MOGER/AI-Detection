@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERIFY.AI - Human or AI?</title>
+    <!-- External Libraries -->
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <style>
+        /* --- CORE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: black;
+            color: aliceblue;
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* --- BACKGROUND EFFECTS --- */
+        .layer-blur {
+            height: 0;
+            width: 30rem;
+            position: fixed; /* Fixed so it stays in the background */
+            top: 20%;
+            right: 0;
+            box-shadow: 0 0 700px 15px white;
+            transform: rotate(-30deg);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .image-gradient-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(127, 66, 127, 0.2), transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- ROBOT (FIXED) --- */
+        .robot-3d {
+            position: fixed;
+            top: 0;
+            right: -20%;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- LAYOUT --- */
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 5rem;
+        }
+
+        header h1.logo {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        nav a {
+            font-size: 0.9rem;
+            letter-spacing: 0.1rem;
+            transition: color 0.3s ease;
+            text-decoration: none;
+            color: #a7a7a7;
+            text-transform: uppercase;
+        }
+
+        nav a:hover {
+            color: white;
+        }
+
+        /* --- HERO SECTION --- */
+        main {
+            display: flex;
+            flex-direction: column;
+            min-height: 200vh; /* Enough height to allow scrolling */
+        }
+
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-left: 10%;
+        }
+
+        .glass-card {
+            max-width: 42rem;
+            background: rgba(255, 255, 255, 0.03);
+            -webkit-backdrop-filter: blur(15px);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            z-index: 99;
+        }
+
+        .tag-box {
+            position: relative;
+            display: inline-flex;
+            padding: 2px;
+            border-radius: 50px;
+            background: linear-gradient(to right, #656565, #7f427f, #6600c5, #5300a0, #757575, #656565);
+            background-size: 200%;
+            animation: animationGradient 2.5s linear infinite;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes animationGradient {
+            to { background-position: 200%; }
+        }
+
+        .tag {
+            background-color: black;
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse-animation 2s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0px rgba(16, 185, 129, 0.7); }
+            100% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+
+        .hero-text {
+            font-size: 4.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #ffffff, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .description {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 35rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #000;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- RESULTS SECTION --- */
+        .results-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10%;
+        }
+
+        .results-container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.02);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 40px;
+            padding: 4rem;
+            display: flex;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .preview-image {
+            width: 400px;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .info-box h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .info-box h3 {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1300px) {
+            header { padding: 1rem 2rem; }
+            .hero-text { font-size: 3.5rem; }
+            .robot-3d { right: -10%; scale: 0.8; }
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero-section { padding-left: 5%; }
+            .hero-text { font-size: 2.8rem; }
+            .results-container { flex-direction: column; padding: 2rem; }
+            .preview-image { width: 100%; height: auto; }
+            .robot-3d { right: -40%; opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="image-gradient-overlay"></div>
+    <div class="layer-blur"></div>
+    <spline-viewer class="robot-3d" url="https://prod.spline.design/P8UFuTAmsZAidsHU/scene.splinecode"></spline-viewer>
+
+    <div class="container">
+        <header>
+            <h1 class="logo" data-aos="fade-right">VERIFY.AI</h1>
+        </header>
+
+        <main>
+            <!-- Hero Content -->
+            <section class="hero-section">
+                <div class="content glass-card" data-aos="zoom-in" data-aos-duration="1500">
+                    <div class="tag-box">
+                        <div class="tag">
+                            <span class="pulse"></span> Now Live: v1.0 Detection
+                        </div>
+                    </div>
+            
+                    <h1 class="hero-text">HUMAN OR AI? <br> <span class="text-gradient">KNOW FOR SURE.</span></h1>
+            
+                    <p class="description">
+                        The ultimate browser extension for developers. 
+                        Instantly detect GPT-4, Claude, and Gemini with 99% accuracy.
+                    </p>
+
+                    <div class="button-group">
+                        <input type="file" id="imageInput" accept="image/*,video/*" hidden>
+                        <button class="btn-primary" onclick="document.getElementById('imageInput').click()">
+                             Upload Image & Video →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Content -->
+            <section class="results-section" id="resultsSection">
+                <div class="results-container" data-aos="fade-up">
+                    <img id="preview" class="preview-image" alt="Preview" />
+                    <div class="info-box">
+                        <h2 id="result">Analyzing...</h2>
+                        <h3 id="confidence">Waiting for upload</h3>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- External Scripts -->
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.51/build/spline-viewer.js"></script>
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        // Initialize Animations
+        AOS.init({
+            once: false, 
+            duration: 1000
+        });
+
+        // Handle Image Upload and Scroll
+        document.getElementById("imageInput").addEventListener("change", async function() {
+            let file = this.files[0];
+            if(!file) return;
+
+            // Update UI immediately
+            let previewContainer = document.getElementById("preview");
+
+            if (file.type.startsWith("video")) {
+                previewContainer.outerHTML = `<video id="preview" class="preview-image" controls></video>`;
+            } else {
+                previewContainer.outerHTML = `<img id="preview" class="preview-image"/>`;
+            }
+
+            let preview = document.getElementById("preview");
+
+            if (file.type.startsWith("video")) {
+                preview.src = URL.createObjectURL(file);
+                preview.setAttribute("controls", true);
+            } else {
+                preview.src = URL.createObjectURL(file);
+                preview.removeAttribute("controls");
+            }
+
+            preview.style.display = "block";
+            
+            document.getElementById("result").innerText = "Processing ...";
+            document.getElementById("confidence").innerText = "Checking against database...";
+
+            // SMOOTH SCROLL to results
+            document.getElementById("resultsSection").scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+
+            // Send to backend
+            let formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                let response = await fetch("http://localhost:8000/predict", {
+                    method: "POST",
+                    body: formData
+                });
+                console.log("Response:", response);
+                
+                let data = await response.json();
+
+                console.log("Backend data:", data);
+
+                if (data.error) {
+                    document.getElementById("result").innerText = "❌ " + data.error;
+                    document.getElementById("confidence").innerText = "";
+                    return;
+                }
+
+                document.getElementById("result").innerText = "Prediction: " + data.prediction;
+                document.getElementById("confidence").innerText = "Confidence: " + data.confidence + "%";
+            } catch (error) {
+                console.error("Error:", error);
+                // Fallback for demo purposes if backend is down
+                setTimeout(() => {
+                    document.getElementById("result").innerText = "❌ Error connecting to server";
+                    document.getElementById("confidence").innerText = "Check backend";
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
